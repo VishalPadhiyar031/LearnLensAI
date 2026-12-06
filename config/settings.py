@@ -30,6 +30,7 @@ SECRET_KEY = 'django-insecure-zh)+94i#vf1@i6hk*=9c$$d%!pw@f)$8anatz%htlos-y2yt98
 DEBUG = False
 
 ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://learnlensai-4r01.onrender.com']
 
 
 # Application definition
