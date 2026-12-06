@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Files - LearnLensAI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#08080c] text-white min-h-screen">
+
+<div class="max-w-[1400px] mx-auto px-3 md:px-6 py-4">
+
+<!-- HEADER - Yahi jagah banayi hai -->
+<div class="flex justify-between items-center mb-8">
+  <h1 class="text-2xl font-bold">LearnLensAI</h1>
+  <div class="flex items-center gap-3">
+    <a href="/files/" class="bg-[#6d5cff] px-5 py-2 rounded-full text-sm font-bold">My Files</a>
+    <a href="/" class="border border-zinc-700 px-5 py-2 rounded-full text-sm">+ Upload</a>
+    <a href="/logout/" class="text-zinc-400 text-sm">Logout</a>
+  </div>
+</div>
+
+<!-- TITLE -->
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h2 class="text-2xl font-bold">My Files</h2>
+    <p class="text-zinc-400 text-sm mt-1">All your uploaded files are here</p>
+  </div>
+  <a href="/" class="bg-[#6d5cff] px-6 py-3 rounded-xl text-sm font-bold">+ Upload New File</a>
+</div>
+
+<!-- FILES GRID -->
+{% if files %}
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+{% for file in files %}
+<a href="/files/{{ file.id }}/" class="block bg-[#12121a] border border-zinc-800 rounded-[20px] p-5 hover:border-violet-500">
+  <div class="flex justify-between">
+    <span class="bg-violet-500/20 text-violet-300 text-xs px-3 py-1 rounded-full">{{ file.file_type }}</span>
+    <span class="text-zinc-500 text-xs">{{ file.uploaded_at|date:"d M Y" }}</span>
+  </div>
+  <p class="font-bold text-lg mt-4 truncate">{{ file.title }}</p>
+  <p class="text-zinc-400 text-sm mt-2 line-clamp-2">{{ file.summary|truncatechars:80|default:"A summary is being made..." }}</p>
+  <p class="text-[#6d5cff] text-sm font-semibold mt-4">Open →</p>
+</a>
+{% endfor %}
+</div>
+{% else %}
+<div class="bg-[#12121a] border border-zinc-800 rounded-[20px] p-12 text-center">
+  <p class="text-4xl mb-3">📁</p>
+  <p class="text-xl font-bold">There is no file right now</p>
+  <p class="text-zinc-400 text-sm mt-2"Upload the first file, then it will show up here</p>
+  <a href="/" class="inline-block bg-[#6d5cff] px-6 py-3 rounded-xl text-sm font-bold mt-5">Upload File</a>
+</div>
+{% endif %}
+
+</div>
+</body>
+</html>
+

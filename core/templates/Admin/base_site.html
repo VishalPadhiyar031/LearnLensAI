@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+
+{% block title %}LearnLensAI Admin{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">LearnLensAI Admin</a></h1>
+{% endblock %}
+
+{% block extrastyle %}
+<style>
+  :root {
+    --header-bg: #0f0f13 !important;
+    --header-color: #ffffff !important;
+    --breadcrumbs-bg: #1a1a24 !important;
+    --primary: #2563eb !important;
+    --secondary: #1a1a24 !important;
+    --accent: #2563eb !important;
+    --selected-row: #e0e7ff !important;
+  }
+
+  #header {
+    background: #0f0f13 !important;
+  }
+  #header a, #header a:link, #header a:visited {
+    color: white !important;
+  }
+  div.breadcrumbs {
+    background: #1a1a24 !important;
+    color: white !important;
+  }
+  div.breadcrumbs a {
+    color: #93c5fd !important;
+  }
+  .module caption, .module h2 {
+    background: #1a1a24 !important;
+    color: white !important;
+  }
+  .button, input[type=submit], .submit-row input, .object-tools a {
+    background: #2563eb !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+  body {
+    background: #f1f1f5 !important;
+  }
+</style>
+{% endblock %}

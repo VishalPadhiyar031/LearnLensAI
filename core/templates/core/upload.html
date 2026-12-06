@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload - LearnLensAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+    </style>
+</head>
+<body class="bg-[#0f0f13] min-h-screen text-white">
+    <nav class="bg-[#0f0f13] border-b border-white/10 px-6 py-4 flex justify-between items-center sticky top-0 z-10">
+        <h1 class="text-xl font-bold text-white">LearnLens<span class="text-indigo-500">AI</span></h1>
+        <a href="/files/" class="text-sm font-medium text-zinc-400 hover:text-white">My Files →</a>
+    </nav>
+
+    <div class="flex justify-center items-center pt-16 px-4">
+        <div class="bg-[#1a1a24] w-full max-w-2xl rounded-[28px] border border-white/10 p-8 md:p-10 shadow-2xl">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2">Upload your document</h2>
+                <p class="text-zinc-400">PDF, PPTX, DOCX supported.</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" id="uploadForm" novalidate>
+                {% csrf_token %}
+
+                <div id="dropZone" class="group border-2 border-dashed border-slate-300 rounded-2xl p-10 text-center hover:border-indigo-500 hover:bg-indigo-50/50 transition-all cursor-pointer">
+                    <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-7 h-7 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                    </div>
+                    <p class="font-semibold text-slate-700" id="fileName">Click to upload or drag and drop</p>
+                    <p class="text-sm text-slate-400 mt-1">Max file size 10MB</p>
+                    <input type="file" name="file" id="fileInput" class="hidden" accept=".pdf,.docx,.pptx,.jpg,.jpeg,.png,.doc,.xls,.xlsx,.pptx,.ppt,.txt">
+                </div>
+
+                <!-- YE ERROR MESSAGE WALA DIV -->
+                <p id="errorMsg" class="hidden mt-4 text-sm text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl text-center"></p>
+
+                <button type="submit" id="submitBtn" class="w-full mt-6 bg-white text-black font-semibold py-4 rounded-xl hover:bg-zinc-200 transition">
+                    Generate Summary ✨
+                </button>
+            </form>
+        </div>
+    </div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileName = document.getElementById('fileName');
+    const errorMsg = document.getElementById('errorMsg');
+    const form = document.getElementById('uploadForm');
+
+    function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.classList.remove('hidden');
+        dropZone.classList.add('border-red-500', 'bg-red-50');
+    }
+    function hideError() {
+        errorMsg.classList.add('hidden');
+        dropZone.classList.remove('border-red-500', 'bg-red-50');
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            hideError();
+            fileName.textContent = "Selected: " + fileInput.files[0].name;
+        }
+    });
+
+    // MAIN VALIDATION
+    form.addEventListener('submit', (e) => {
+        hideError();
+        const file = fileInput.files[0];
+
+        if (!file) {
+            e.preventDefault();
+            showError("⚠️ Please select a file first! ");
+            return;
+        }
+        const allowed = ['pdf','jpg','jpeg','png','doc','docx','pptx','ppt','txt','xls','xlsx'];
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!allowed.includes(ext)) {
+            e.preventDefault();
+            showError("⚠️Only 'pdf','jpg','jpeg','png','doc','docx','pptx','ppt','txt','xls','xlsx' are allowed !");
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            e.preventDefault();
+            showError("⚠️ The file is larger than 10MB! Select a smaller file.");
+            return;
+        }
+        document.getElementById('submitBtn').innerText = "Uploading... ⏳";
+    });
+</script>
+</body>
+</html>

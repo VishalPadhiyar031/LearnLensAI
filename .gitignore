@@ -1,0 +1,22 @@
+# Python
+_pycache_/
+*.pyc
+*.pyo
+
+# Virtual Environment
+venv/
+env/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Secret Files - YE SABSE IMPORTANT HAI
+.env
+.env.local
+*.log
+
+# VS Code
+.vscode/

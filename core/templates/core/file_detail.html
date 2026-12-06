@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LearnLensAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style> body{font-family:'Inter',sans-serif}.hide-scroll::-webkit-scrollbar{display:none}.hide-scroll{-ms-overflow-style:none;scrollbar-width:none} 
+    #pretty-summary h1, #pretty-summary h2, #pretty-summary h3 { color: #fff; font-weight: 700; margin: 20px 0 10px; font-size: 18px; }
+    #pretty-summary strong { color: #fff; }
+    #pretty-summary ul { list-style: disc; margin-left: 20px; }
+    #pretty-summary li { margin-bottom: 8px; }
+    </style>
+</head>
+<body class="bg-[#08080c] text-white min-h-screen p-3 md:p-6">
+<div class="max-w-[1400px] mx-auto">
+
+   
+    <!-- Top Navbar -->
+    <div class="flex justify-between items-center mb-6">
+        <div class="flex items-center gap-3">
+        
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet-400 to-indigo-600 flex items-center justify-center text-xl">🌀</div>
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight">LearnLensAI</h1>
+        </div>
+        <div class="flex justify-between items-center mb-6">
+            <a href="/files/" class="border border-zinc-700 px-5 py-2 rounded-full text-sm">
+                ← Back to My Files
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabs Bar - Upar ni Line -->
+    <div class="bg-[#12121a]/80 border border-zinc-800 rounded-[20px] p-2 md:p-2.5 mb-6 overflow-x-auto hide-scroll">
+        <div class="flex gap-2 md:gap-3 min-w-max">
+            <a href="?tab=summary" class="flex items-center gap-2 px-5 py-3 rounded-xl text-[14px] font-semibold transition {% if tab == 'summary' %}bg-[#6d5cff] text-white shadow-lg shadow-violet-600/30{% else %}bg-[#2a2a32] text-zinc-400 hover:bg-zinc-700{% endif %}">✨ 1. AI Summary</a>
+            <a href="?tab=quiz" class="flex items-center gap-2 px-5 py-3 rounded-xl text-[14px] font-semibold transition {% if tab == 'quiz' %}bg-[#6d5cff] text-white{% else %}bg-[#2a2a32] text-zinc-300{% endif %}">☰ 2. Quiz : 10 MCQs</a>
+            <a href="?tab=flashcards" class="flex items-center gap-2 px-5 py-3 rounded-xl text-[14px] font-semibold transition {% if tab == 'flashcards' %}bg-[#6d5cff] text-white{% else %}bg-[#2a2a32] text-zinc-300{% endif %}">🗂️ 3. Flashcards</a>
+            <a href="?tab=keypoints" class="flex items-center gap-2 px-5 py-3 rounded-xl text-[14px] font-semibold transition {% if tab == 'keypoints' %}bg-[#6d5cff] text-white{% else %}bg-[#2a2a32] text-zinc-300{% endif %}">≡ 4. Keypoints</a>
+            <a href="?tab=progress" class="flex items-center gap-2 px-5 py-3 rounded-xl text-[14px] font-semibold transition {% if tab == 'progress' %}bg-[#6d5cff] text-white{% else %}bg-[#2a2a32] text-zinc-300{% endif %}">📈 5. Progress</a>
+            <a href="?tab=chatbot" class="flex items-center gap-2 px-5 py-3 rounded-xl text-[14px] font-semibold transition {% if tab == 'chatbot' %}bg-[#6d5cff] text-white{% else %}bg-[#2a2a32] text-zinc-300{% endif %}">💬 6. Chatbot</a>
+        </div>
+    </div>
+
+    <!-- Content Box -->
+    <div class="bg-[#12121a] border border-zinc-800 rounded-[20px] p-6 md:p-8">
+
+        <!-- Content Header -->
+        <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
+            <div>
+                <h2 class="text-3xl md:text-4xl font-bold">{% if tab == 'summary' %}AI Summary{% elif tab == 'quiz' %}Quiz : 10 MCQs{% else %}{{ tab|title }}{% endif %}</h2>
+                <p class="text-zinc-500 text-sm mt-2">Generated for: {{ file.title }} • {{ file.file_type }} • {{ file.uploaded_at|date:"Today, h:i A" }} • 2 min ago</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="copySummary()" class="bg-[#2a2a32] px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2">⎙ Copy</button>
+                <a href="/files/{{ file.id }}/regenerate/" class="bg-[#2a2a32] px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2">↻ Regenerate</a>
+                <button onclick="window.print()" class="bg-[#6d5cff] px-5 py-2 rounded-xl text-sm font-semibold flex items-center gap-2">⬇️ Export PDF</button>
+            </div>
+        </div>
+
+        <!-- TAB 1: SUMMARY -->
+        {% if tab == 'summary' %}
+        <div class="border border-violet-500/30 rounded-xl p-5 bg-[#1a1a24]">
+            <h3 class="text-violet-400 text-sm font-bold tracking-widest mb-3">✨ OVERVIEW</h3>
+            <!-- Hidden raw data -->
+            <div id="raw-summary" style="display:none;">{{ file.summary|default:"No summary yet." }}</div>
+
+            <!-- Yaha sundar format me dikhega -->
+            <div id="pretty-summary" class="text-zinc-200 text-[15px] leading-7"></div>
+
+            <script>
+                const raw = document.getElementById('raw-summary').textContent;
+                // ### *Overview* ko clean karke HTML me convert
+                const html = marked.parse(raw);
+                document.getElementById('pretty-summary').innerHTML = html;
+            </script>
+        </div>
+
+        <div class="mt-8">
+            <h3 class="text-xl font-bold mb-4">Key Takeaways</h3>
+            <div class="space-y-3 text-[15px] text-zinc-300 leading-6">
+                <p class="flex gap-3"><span class="w-6 h-6 rounded-full bg-violet-500 flex items-center justify-center text-xs">✓</span> Layers & Weights: Input layer receives data, hidden layers transform...</p>
+                <p class="flex gap-3"><span class="w-6 h-6 rounded-full bg-violet-500 flex items-center justify-center text-xs">✓</span> Training Process: The model learns by minimizing loss...</p>
+                <p class="flex gap-3"><span class="w-6 h-6 rounded-full bg-violet-500 flex items-center justify-center text-xs">✓</span> Common Architectures: Feedforward, CNNs, RNNs / Transformers...</p>
+            </div>
+        </div>
+
+        <!--    TAB-2 QUIZ-->
+        {% elif tab == 'quiz' %}
+        <div class="max-w-3xl mx-auto px-4">
+            <div class="bg-[#1a1a24] border border-violet-500/20 rounded-2xl p-5 flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-white">Quiz - 10 MCQs</h3>
+                    <p class="text-xs text-zinc-400 mt-1"><span id="q-num">1</span>/10 • Score: <span id="score">0</span>/10</p>
+                </div>
+                <div class="w-28 bg-[#2a2a32] h-2 rounded-full overflow-hidden">
+                    <div id="bar" class="bg-[#6d5cff] h-full" style="width:10%"></div>
+                </div>
+            </div>
+            <div id="quiz-container" class="bg-[#15151f] border border-white/10 rounded-[20px] p-6 min-h-[320px]"></div>
+            {{ file.quiz_data|json_script:"quiz-data" }}
+            <div class="flex justify-between mt-6">
+                <button id="prevBtn" class="bg-[#2a2a32] px-6 py-2.5 rounded-full text-sm text-white hidden">Prev</button>
+                <button id="nextBtn" class="bg-[#6d5cff] px-6 py-2.5 rounded-full text-sm font-bold text-white ml-auto">Next</button>
+                
+            </div>
+        </div>
+
+
+        <!--    TAB-3 flashcards-->
+         {% elif tab == 'flashcards' %}
+
+    {% if file.flashcards_data %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            {% for card in file.flashcards_data %}
+                <div class="bg-zinc-800 border border-zinc-700 rounded-xl p-5 cursor-pointer hover:border-violet-500 transition"
+                     onclick="this.querySelector('.back').classList.toggle('hidden')">
+
+                    <p class="font-semibold text-white">{{ card.front }}</p>
+
+                    <p class="back hidden mt-3 text-zinc-300 border-t border-zinc-700 pt-3">
+                        {{ card.back }}
+                    </p>
+
+                    <span class="text-xs text-zinc-500 mt-2 block">
+                        Click to flip
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-zinc-400">No flashcards available yet.</p>
+    {% endif %}
+
+
+
+        <!-- key points-->
+    {% elif tab == 'keypoints' %}
+
+    <div class="p-6">
+
+        <h1 class="text-3xl font-bold text-white">
+            Keypoints - {{ file.key_points_data|length }} Found
+        </h1>
+
+        {% if file.key_points_data %}
+            <div class="space-y-3 mt-6">
+
+                {% for point in file.key_points_data %}
+                    <div class="bg-zinc-800 border border-zinc-700 rounded-xl p-4 flex gap-3">
+
+                        <span class="bg-blue-500 text-white w-7 h-7 rounded-full flex items-center justify-center text-xs flex-shrink-0">
+                            {{ forloop.counter }}
+                        </span>
+
+                        <span class="text-zinc-200 text-sm">
+                            {{ point }}
+                        </span>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <p class="text-zinc-400 mt-4">
+                No keypoints available yet. Please refresh.
+            </p>
+        {% endif %}
+        
+       
+        
+        <!-- chatbot -->
+        {% elif tab == 'chatbot' %}
+<div class="bg-[#12121a] border border-zinc-800 rounded-[20px] p-6 mt-6">
+  <h1 class="text-xl font-bold mb-3">💬 Chat with this File</h1>
+
+  <div id="chat-box" class="h-[400px] overflow-y-auto space-y-3 p-2 bg-zinc-950 rounded-xl">
+    <div class="bg-zinc-800 text-zinc-300 text-sm p-3 rounded-xl max-w-[80%]">
+      Hi! Ask anything from this file, I will answer from this file itself. 👋
+    </div>
+  </div>
+
+  <div class="flex gap-2 mt-3">
+    <input id="chat-input" type="text" placeholder="Ask something from this file..."
+      class="flex-1 bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-purple-500"
+      onkeydown="if(event.key==='Enter') sendChat()">
+    <button onclick="sendChat()" class="bg-purple-600 hover:bg-purple-500 text-white px-5 rounded-xl font-semibold">Send</button>
+  </div>
+</div>
+
+    </div>
+
+
+
+
+        <!-- progress -->
+        {% elif tab == 'progress' %}
+        <div class="bg-[#12121a] border border-zinc-800 rounded-[20px] p-8">
+        <h2 class="text-3xl font-bold">Your Progress</h2>
+        <p class="text-zinc-500 mt-2">{{ file.title }}</p>
+
+        <!-- Bar -->
+        <div class="w-full bg-zinc-800 rounded-full h-4 mt-6">
+            <div class="bg-[#6d5cff] h-4 rounded-full"
+     style="width: {{ file.progress_percent|default:0 }}%;">
+</div>
+        </div>
+        <p class="mt-2 font-bold">{{ file.progress_percent }}% Complete</p>
+
+        <!-- Checklist -->
+        <div class="mt-6 space-y-3">
+            <p>✅ Summary Read - {% if file.summary_viewed %} Done (30%) {% else %} Pending {% endif %}</p>
+            <p>✅Quiz Score - {{ file.quiz_score }} / 10 ({{ file.progress_percent }}% Total)</p>
+            <p>✅ Flashcards - {% if file.flashcards_viewed %} Done (30%) {% else %} Pending {% endif %}</p>
+        </div>
+
+        {% if file.progress_percent == 100 %}
+        <p class="mt-6 bg-green-500/20 text-green-400 p-4 rounded-xl">🎉 Congratulations! You completed this file!</p>
+        {% endif %}
+        </div>
+    {% endif %}
+
+
+{% if tab == 'quiz' %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+ var quizData = [];
+
+try {
+    var dataElement = document.getElementById('quiz-data');
+
+    if (dataElement) {
+        quizData = JSON.parse(dataElement.textContent);
+    }
+
+    console.log("Frontend Quiz Data:", quizData);
+
+} catch (error) {
+    console.error("Quiz JSON Error:", error);
+}
+
+if (!quizData || quizData.length === 0) {
+    document.getElementById('quiz-container').innerHTML = `
+    <div class="text-center py-12">
+      <p class="text-zinc-400">Quiz is being generated... Please wait 10 sec and refresh</p>
+      <button onclick="location.href='?tab=quiz'" class="mt-4 bg-[#6d5cff] px-4 py-2 rounded-lg text-white text-sm">Refresh Now</button>
+    </div>`;
+    return;
+
+
+}
+
+    function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+    }
+    
+    var cur = 0; var score = 0; var answered = {};
+    var cont = document.getElementById('quiz-container');
+    var scoreEl = document.getElementById('score');
+    var qNum = document.getElementById('q-num');
+    var bar = document.getElementById('bar');
+    var nextBtn = document.getElementById('nextBtn');
+    var prevBtn = document.getElementById('prevBtn');
+
+    function render() {
+        var item = quizData[cur];
+        if (!item) {
+            cont.innerHTML = '<div class="text-center py-12"><h2 class="text-3xl font-bold text-white">Quiz Complete!</h2><p class="text-zinc-400 mt-3">Final Score: ' + score + ' / ' + quizData.length + '</p><button onclick="location.reload()" class="mt-6 bg-[#6d5cff] px-8 py-3 rounded-full font-bold">Retake</button></div>';
+            nextBtn.style.display = 'none'; prevBtn.style.display = 'none'; return;
+        }
+        qNum.textContent = cur + 1;
+        bar.style.width = ((cur + 1) / quizData.length * 100) + '%';
+        prevBtn.classList.toggle('hidden', cur === 0);
+        nextBtn.textContent = cur === quizData.length - 1? 'Finish' : 'Next';
+
+        var html = '<p class="text-[11px] tracking-widest text-violet-400 font-bold mb-3">QUESTION ' + (cur+1) + '</p>';
+        html += '<h2 class="text-[18px] font-semibold text-white leading-7 mb-6">' + item.q + '</h2><div class="space-y-3">';
+        for (var i = 0; i < item.opts.length; i++) {
+            var isSelected = answered[cur] === i;
+            var cls = isSelected? (i === item.ans? 'bg-green-500/10 border-green-500/40 text-green-300' : 'bg-red-500/10 border-red-500/40 text-red-300') : 'bg-[#1e1e2a] border-white/10 text-zinc-300 hover:border-violet-500/50';
+            html += '<button onclick="selectAns(' + i + ')" class="w-full text-left px-4 py-3.5 rounded-xl border text-[14px] ' + cls + '">' + String.fromCharCode(65+i) + '. ' + item.opts[i] + '</button>';
+        }
+        html += '</div>';
+        if (answered[cur]!= null) {
+            var isCorrect = answered[cur] === item.ans;
+            html += '<div class="mt-4 p-3 rounded-xl text-sm ' + (isCorrect? 'bg-green-500/10 border border-green-500/20 text-green-400' : 'bg-red-500/10 border border-red-500/20 text-red-400') + '">' + (isCorrect? 'Correct! ' + item.exp : 'Wrong. Correct: ' + item.opts[item.ans]) + '</div>';
+        }
+        cont.innerHTML = html;
+    }
+
+   window.selectAns = function(i) {
+        if (answered[cur] != null) return;
+        answered[cur] = i;
+        if (i == quizData[cur].ans) { 
+            score++; 
+            scoreEl.textContent = score; 
+        }
+
+        render(); // 👈 YE PEHLE - Green toh pakka hoga hi hoga
+
+        try {
+            const fileIdFromUrl = window.location.pathname.split('/')[2];
+            fetch(`/files/${fileIdFromUrl}/submit-quiz/`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken')},
+            body: JSON.stringify({score: score})
+            });
+        } catch(e) { console.log("Progress didn't save", e); }
+    }
+
+    nextBtn.onclick = function() { if (cur < quizData.length) { cur++; render(); } };
+    prevBtn.onclick = function() { if (cur > 0) { cur--; render(); } };
+    render();
+});
+</script>
+{% endif %}
+<script>
+async function sendChat(){
+  const input = document.getElementById('chat-input');
+  const box = document.getElementById('chat-box');
+  const msg = input.value.trim();
+  if(!msg) return;
+  box.innerHTML += `<div class="flex justify-end"><div class="bg-purple-600 text-white text-sm p-3 rounded-xl max-w-[80%]">${msg}</div></div>`;
+  input.value = ''; box.scrollTop = box.scrollHeight;
+  const loadId = 'load-' + Date.now();
+  box.innerHTML += `<div id="${loadId}" class="bg-zinc-800 text-zinc-400 text-sm p-3 rounded-xl max-w-[80%]">I am thinking... 🤔</div>`;
+  box.scrollTop = box.scrollHeight;
+  try {
+    const res = await fetch('/files/{{ file.id }}/chat/', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    document.getElementById(loadId).remove();
+    box.innerHTML += `<div class="bg-zinc-800 text-zinc-200 text-sm p-3 rounded-xl max-w-[85%] whitespace-pre-wrap">${data.reply || data.error}</div>`;
+  } catch(e){
+    document.getElementById(loadId).remove();
+    box.innerHTML += `<div class="bg-red-900 text-white text-sm p-3 rounded-xl">An error occurred, try again.</div>`;
+  }
+  box.scrollTop = box.scrollHeight;
+}
+</script>
+<script>
+function copySummary() {
+  // Summary wala text copy karega
+  const text = document.getElementById('raw-summary').innerText;
+  navigator.clipboard.writeText(text);
+  alert('Summary has been copied!');
+}
+</script>
+</div>
+</body>
+</html>
