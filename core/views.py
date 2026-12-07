@@ -447,4 +447,4 @@ def admin_login(request):
         else:
             error = "Only Admin can login here!"
 
-    return render(request, 'admin/Admin_login.html', {'error': error})
+    return render(request, 'Admin/Admin_login.html', {'error': error})
